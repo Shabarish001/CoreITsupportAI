@@ -1,87 +1,84 @@
-# Welcome to React Router!
+# CoreIT ADK Web Demo
 
-A modern, production-ready template for building full-stack React applications using React Router.
+This is a minimal ADK Web demo that uses the system prompt in `agent.md`.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Run locally
 
-## Features
+1) Activate your virtual environment.
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
-
-## Getting Started
-
-### Installation
-
-Install the dependencies:
+2) Launch the ADK Web UI (use the repo `backend/` directory, not `backend/venv`):
 
 ```bash
-npm install
+adk web --host 127.0.0.1 --port 8000 backend
 ```
 
-### Development
+Open `http://127.0.0.1:8000` and try: "my password forgot".
 
-Start the development server with HMR:
+## Notes
+
+- The agent is defined in `backend/app/antea/agent.py`.
+- The system prompt is loaded from `agent.md` at runtime.
+- All actions are simulated and must be confirmed before execution.
+
+## Slack bot
+
+Set the required env vars in `.env` or your shell:
+
+- `SLACK_BOT_TOKEN`
+- `SLACK_APP_TOKEN`
+- Entra + SMTP variables used by the Graph/email services
+
+Run the Socket Mode bot:
 
 ```bash
-npm run dev
+python3 -m backend.app.antea.integrations.slack_bot
 ```
 
-Your application will be available at `http://localhost:5173`.
+Health check:
 
-## Building for Production
+- DM the bot with `health` or `/health` and expect `ok`.
 
-Create a production build:
+## API quick test
+
+Start the API from `backend/`:
 
 ```bash
-npm run build
+python -m uvicorn app.main:app --reload
 ```
 
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
+Identity check:
 
 ```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
+curl -X POST http://127.0.0.1:8000/identity-check \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@company.com"}'
 ```
 
-The containerized application can be deployed to any platform that supports Docker, including:
+Password reset:
 
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
+```bash
+curl -X POST http://127.0.0.1:8000/reset-password \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@company.com"}'
 ```
 
-## Styling
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+## Vertex RAG Tests
 
----
+Required env vars (set in `.env` or via ADC):
+- `GOOGLE_CLOUD_PROJECT`
+- `GOOGLE_CLOUD_REGION`
+- `VERTEX_INDEX_ENDPOINT_ID`
+- `VERTEX_DEPLOYED_INDEX_ID`
+- `VERTEX_PUBLIC_ENDPOINT_DOMAIN`
+- `VERTEX_EMBED_MODEL` (optional, defaults to `text-embedding-004`)
 
-Built with ❤️ using React Router.
+Smoke test (single query):
+```bash
+python scripts/test_vertex_rag_smoke.py
+```
+
+Scenario test (3 queries + PASS/FAIL):
+```bash
+python scripts/test_vertex_rag_scenarios.py
+```

@@ -1,14 +1,6 @@
-fastapi
-uvicorn
 google-adk
-google-cloud-aiplatform
-sqlalchemy[asyncio]>=2.0.0
-asyncpg
-alembic
-pydantic
 python-dotenv
-pytest
-pytest-asyncio
+fastapi
 httpx
-google-cloud-secret-manager
-google-cloud-logging
+pytest
+slack-bolt
