@@ -40,17 +40,77 @@ class AuditTrail:
         self.final_result = result
 
     def render_summary(self) -> str:
-        lines = ["Audit Draft", f"Result: {self.final_result or 'pending'}", "Actions:"]
+        inferred = _infer_result(self)
+        result_label = {
+            "positive": "RESOLVED",
+            "negative": "UNRESOLVED",
+        }.get(inferred or "", "PENDING")
+
+        lines = [f"Audit Result: {result_label}", "", "Timeline:"]
         if not self.events:
             lines.append("- No actions recorded.")
             return "\n".join(lines)
 
         for event in self.events:
-            status = "ok" if event.result == "success" else "failed"
-            lines.append(
-                f"- [{event.timestamp}] {event.agent_name}.{event.action_name} ({status})"
-            )
+            if event.result != "success":
+                continue
+            message = _format_timeline_event(event)
+            if message:
+                lines.append(f"- [{event.timestamp}] {message}")
+
+        lines.extend(
+            [
+                "",
+                "Notes:",
+                "- Action logged for compliance",
+            ]
+        )
+        if inferred == "positive":
+            lines.append("- No escalation required")
         return "\n".join(lines)
+
+
+def _format_timeline_event(event: AuditEvent) -> str:
+    if event.action_name == "user_message":
+        text = _summarize_text(event.input)
+        return f'User said: "{text}"' if text else "User sent a message"
+    if event.action_name == "agent_reply":
+        text = _summarize_text(event.output)
+        return f'Agent replied: "{text}"' if text else "Agent replied"
+    if event.action_name == "run_agent":
+        return "User contacted IT support"
+    if event.action_name == "identity_check":
+        return "User identity verified via email confirmation"
+    if event.action_name == "reset_password":
+        return "Temporary password generated and sent to registered email"
+    if event.action_name == "delivery_confirmed":
+        return "User confirmed successful login"
+    if event.action_name.endswith("_ticket_close"):
+        return "Ticket closed after user confirmation"
+    return f"{event.agent_name}.{event.action_name} completed"
+
+
+def _summarize_text(payload: Any, limit: int = 140) -> str:
+    text = ""
+    if isinstance(payload, dict):
+        text = str(payload.get("text", ""))
+    elif isinstance(payload, str):
+        text = payload
+    else:
+        text = str(payload) if payload is not None else ""
+    text = text.replace("\n", " ").strip()
+    if len(text) > limit:
+        return text[:limit].rstrip() + "…"
+    return text
+
+
+def _infer_result(trail: AuditTrail) -> Optional[str]:
+    if trail.final_result:
+        return trail.final_result
+    for event in trail.events:
+        if event.action_name == "delivery_confirmed" and event.result == "success":
+            return "positive"
+    return None
 
 
 _audit_trails: Dict[str, AuditTrail] = {}
@@ -193,3 +253,7 @@ def finalize_audit(session_id: str, *, positive: bool) -> Optional[str]:
         return None
     trail.mark_final_result("positive" if positive else "negative")
     return trail.render_summary()
+
+
+def clear_audit(session_id: str) -> None:
+    _audit_trails.pop(session_id, None)

@@ -1,0 +1,156 @@
+VPN Troubleshooting Knowledge Base
+Errors 807 and 809 (Windows & macOS)
+Overview
+
+This document describes how to resolve common VPN connection failures related to Error 807 and Error 809.
+These errors usually indicate that the VPN client cannot establish a secure tunnel with the VPN gateway.
+
+Error 809 – VPN connection failed
+Symptoms
+
+VPN shows Error 809
+
+VPN does not connect at all
+
+VPN worked previously but stopped suddenly
+
+Happens mostly on home or public Wi-Fi
+
+Likely Causes
+
+VPN certificate expired
+
+User not assigned to VPN access group
+
+Firewall or router blocking VPN traffic
+
+Device compliance issue
+
+VPN profile corrupted
+
+Resolution Steps (Guided – Class A)
+
+Confirm the user is on home Wi-Fi or mobile hotspot
+
+If on public Wi-Fi, ask user to switch networks
+
+Ask the user to restart the VPN client
+
+Ask the user to restart the computer
+
+Ask the user to retry VPN connection
+
+Backend Checks (Class B – Safe Automation)
+
+If issue persists after guided steps:
+
+Verify user account is enabled
+
+Verify user is member of VPN access group
+
+Verify password is not expired
+
+Verify VPN certificate status
+
+Automated Fixes (With User Consent)
+
+Add user to VPN access group if missing
+
+Re-push VPN profile / certificate (if supported)
+
+Escalation Criteria
+
+Escalate to network team if:
+
+Multiple users report Error 809
+
+VPN gateway unreachable
+
+Firewall or routing issue suspected
+
+Include:
+
+OS version
+
+Network type
+
+Error message
+
+Steps already attempted
+
+Error 807 – VPN connection interrupted
+Symptoms
+
+VPN connection attempt fails with Error 807
+
+VPN connects briefly and disconnects
+
+Connection drops immediately after authentication
+
+Likely Causes
+
+VPN certificate expired or invalid
+
+MFA authentication failure
+
+VPN client outdated
+
+Device compliance issue
+
+Resolution Steps (Guided – Class A)
+
+Ask user to update VPN client to latest version
+
+Ask user to restart VPN client
+
+Ask user to retry connection
+
+Ask user if VPN worked earlier the same day
+
+Backend Checks (Class B – Safe Automation)
+
+Check MFA status
+
+Check VPN group membership
+
+Check device compliance (if available)
+
+Check certificate validity
+
+Automated Fixes (With User Consent)
+
+Re-sync MFA device
+
+Re-push VPN profile
+
+Renew VPN certificate (if policy allows)
+
+Escalation Criteria
+
+Escalate if:
+
+MFA continues to fail
+
+Certificate renewal fails
+
+VPN server errors detected
+
+Validation Step (Always Required)
+
+After any fix:
+
+Ask user to reconnect VPN
+
+Confirm access to internal systems
+
+Close ticket only after user confirmation
+
+Important Notes
+
+Never modify firewall or VPN gateway settings automatically
+
+Always log actions taken
+
+Always ask for user consent before backend changes
+
+End of Document

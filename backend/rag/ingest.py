@@ -8,7 +8,14 @@ from dotenv import load_dotenv
 from google.cloud import aiplatform_v1
 from vertexai.language_models import TextEmbeddingInput, TextEmbeddingModel
 
-from app.gcp import init_vertex
+try:
+    from app.gcp import init_vertex
+except ImportError:
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+    from app.gcp import init_vertex
 
 
 ALLOWED_CATEGORIES = {"vpn", "software_update"}
@@ -139,6 +146,9 @@ def main() -> None:
                 datapoint_id=f"{args.category}:{args.doc_id}:{idx}",
                 feature_vector=vector,
                 restricts=restricts,
+                embedding_metadata={
+                    "text": chunks[idx],
+                },
             )
         )
 
